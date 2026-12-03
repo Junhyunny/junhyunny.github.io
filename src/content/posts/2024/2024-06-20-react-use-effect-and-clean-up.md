@@ -8,7 +8,7 @@ categories:
   - "react"
   - "jest"
 recommendedPosts:
-  - title: "How to test useEffect hook's clean-up function"
+  - title: "useEffect 훅 클린업(clean-up) 이벤트 리스너 제거 테스트하기"
     href: "https://junhyunny.github.io/javascript/react/jest/how-to-test-clean-up/"
 ---
 

@@ -783,7 +783,7 @@ spring:
 설정을 바꾼 뒤 화면을 조회하면 정상적으로 동작한다.
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/Junhyunny/junhyunny-blog-2022/main/open-session-in-view-12.gif" width="65%" class="image__border">
+  <img src="https://raw.githubusercontent.com/Junhyunny/junhyunny-blog-2022/main/open-session-in-view-12.gif" width="100%" class="image__border">
 </div>
 
 ## CLOSING

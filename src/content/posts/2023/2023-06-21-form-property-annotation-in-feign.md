@@ -13,7 +13,7 @@ recommendedPosts:
     href: "https://junhyunny.github.io/spring-boot/spring-cloud/logging-for-feign-client/"
   - title: "FeignClient 테스트를 위한 WireMock"
     href: "https://junhyunny.github.io/spring-boot/spring-cloud/test-driven-development/wire-mock-for-feign-client-test/"
-  - title: "Content-Type and Spring Boot Annotation"
+  - title: "Content-Type 헤더와 스프링 부트 애너테이션"
     href: "https://junhyunny.github.io/information/spring-boot/javascript/content-type-and-spring-annotation/"
 ---
 

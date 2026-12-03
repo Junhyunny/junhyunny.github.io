@@ -6,7 +6,7 @@ canonicalPath: "/spring-boot/spring-request-date-format/"
 categories:
   - "spring-boot"
 recommendedPosts:
-  - title: "Content-Type and Spring Boot Annotation"
+  - title: "Content-Type 헤더와 스프링 부트 애너테이션"
     href: "https://junhyunny.github.io/information/spring-boot/javascript/content-type-and-spring-annotation/"
 ---
 

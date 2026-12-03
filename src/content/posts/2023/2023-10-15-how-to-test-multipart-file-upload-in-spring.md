@@ -11,7 +11,7 @@ recommendedPosts:
     href: "https://junhyunny.github.io/spring-boot/vue.js/multipartfile/"
   - title: "스프링 DTO(Data Transfer Object) 객체와 파일 업로드"
     href: "https://junhyunny.github.io/spring-boot/vue.js/multipartfile-in-dto/"
-  - title: "Content-Type and Spring Boot Annotation"
+  - title: "Content-Type 헤더와 스프링 부트 애너테이션"
     href: "https://junhyunny.github.io/information/spring-boot/javascript/content-type-and-spring-annotation/"
 ---
 

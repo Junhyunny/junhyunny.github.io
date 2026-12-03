@@ -1,13 +1,14 @@
 ---
 title: "IntersectionObserver 단위 테스트하기"
 publishedAt: "2022-04-14"
-updatedAt: "2026-03-24T08:03:14+09:00"
+updatedAt: "2026-12-03T22:20:57+09:00"
 canonicalPath: "/javascript/jest/testing-library/test-driven-development/how-to-test-intersection-observer/"
 categories:
   - "javascript"
   - "jest"
   - "testing-library"
   - "test-driven-development"
+summary: "무한 스크롤 기능에 사용한 IntersectionObserver를 단위 테스트하면서 만난 에러와 이를 보완하는 방법을 정리했다."
 recommendedPosts:
   - title: "자바스크립트 비동기 처리(JavaScript Asynchronous Task) 동작 원리"
     href: "https://junhyunny.github.io/information/javascript/how-to-work-javascript-async/"
@@ -17,36 +18,36 @@ recommendedPosts:
 
 ## 0. 들어가면서
 
-무한 스크롤(infinite scroll) 기능을 테스트하기 위한 코드를 작성하면서 만난 에러와 해결하는 과정을 정리했다. 
+무한 스크롤(infinite scroll) 기능을 테스트하기 위한 코드를 작성하면서 만난 에러와 해결 과정을 정리했다.
 
-## 1. Intersection Observer API
+## 1. IntersectionObserver API
 
-`인터셉터 옵저버(Intersection Observer)`는 타겟 엘리먼트(target element)가 관찰하고 있는 화면에 보여지는지 확인하는 Web API 기능이다. 이 글은 인터셉터 옵저버 API를 테스트하는 방법에 대해 정리했기 때문에 간단한 설명만 한다. 아래 용어들에 이해가 필요하다.
+`인터섹션옵저버(IntersectionObserver)`는 타겟 엘리먼트(target element)가 관찰하고 있는 화면에 보이는지 확인하는 Web API 기능이다. 이 글은 인터섹션 옵저버 API를 테스트하는 방법을 다루기 때문에 간단히 설명한다. 다음 용어에 대한 이해가 필요하다.
 
 - 뷰 포트(View Port)는 관찰하고 있는 영역이다.
 - 타겟 엘리먼트(Target Element)는 관심 대상이다.
 
-인터셉터 옵저버는 다음과 같이 동작한다.
+인터섹션 옵저버는 다음과 같이 동작한다.
 
-- 인터셉터 옵저버는 타겟 엘리먼트와 뷰 포트 사이의 교차(cross)를 관찰한다.
-- Web API 기능이므로 메인 스레드에 영향을 주지 않고 비동기적인 콜백 함수 호출로 관찰이 가능하다.
+- 인터섹션 옵저버는 타겟 엘리먼트와 뷰 포트 사이의 교차(cross)를 관찰한다.
+- Web API 기능이므로 메인 스레드에 영향을 주지 않고 비동기적인 콜백 함수 호출로 관찰할 수 있다.
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/Junhyunny/junhyunny-blog-2022/main/how-to-test-intersection-observer-01.png" width="80%" class="image__border">
+  <img src="https://raw.githubusercontent.com/Junhyunny/junhyunny-blog-2022/main/how-to-test-intersection-observer-01.png" width="100%" class="image__border">
 </div>
 <center>https://cross-code.github.io/posts/IntersectionObserver/</center>
 
-## 2. Example codes
+## 2. 예제 코드
 
-구현 코드, 테스트 코드 순서로 기능을 살펴보겠다. 발생한 에러를 확인하고, 이를 보완하기 위한 방법을 정리했다.
+구현 코드, 테스트 코드 순서로 기능을 살펴보자. 발생한 에러를 확인하고, 이를 보완하는 방법을 정리했다. 구현 코드는 다음과 같이 동작한다.
 
 - `componentDidMount` 시점에 다음과 같은 동작을 수행한다.
-  - 포켓몬 API를 사용한 데이터 조회한다.
-  - 인터셉터 옵저버 객체를 생성하고 뷰 포트를 등록한다. 인터셉터 옵저버 객체의 콜백 함수에서 현재 타겟을 관찰 대상에서 제거하고, 데이터를 조회한다.
+  - 포켓몬 API로 데이터를 조회한다.
+  - 인터섹션 옵저버 객체를 생성하고 뷰 포트를 등록한다. 인터섹션 옵저버 객체의 콜백 함수에서 현재 타겟을 관찰 대상에서 제거하고, 데이터를 조회한다.
 - `componentDidUpdate` 시점에 다음과 같은 동작을 수행한다.
-  - `pokemos` 상태가 변경될 때마다 관찰하고 싶은 신규 타겟을 등록한다.
+  - `pokemons` 상태가 변경될 때마다 관찰하고 싶은 신규 타겟을 등록한다.
 - `componentWillUnmount` 시점에 다음과 같은 동작을 수행한다.
-  - 사용한 인터셉터 옵저버 객체를 정리한다.
+  - 사용한 인터섹션 옵저버 객체를 정리한다.
 
 ```jsx
 import { useCallback, useEffect, useState } from 'react'
@@ -117,14 +118,14 @@ export default () => {
 }
 ```
 
-구현 코드를 살펴봤으니 테스트 코드를 작성해보자.
+구현 코드를 살펴봤으니 테스트 코드를 작성해 보자.
 
-- `axis` 모듈의 `get` 함수를 스터빙(stubbing)한다.
-  - 1회 호출 시 이름이 1에서 10까지 숫자를 가지는 객체 리스트 반환한다.
+- `axios` 모듈의 `get` 함수를 스터빙(stubbing)한다.
+  - 1회 호출 시 이름이 1부터 10까지인 객체 리스트를 반환한다.
   - 2회 호출 시 이름이 11, 12인 객체 리스트를 반환한다.
 - 화면을 렌더링한다.
 - `fireEvent`를 이용해 뷰 포트 영역을 스크롤한다.
-- 다음과 같은 내용들을 확인한다.
+- 다음 내용을 확인한다.
   - 화면에 11이 보이는지 확인한다.
   - `axios` 스파이가 2회 호출되었는지 확인한다.
   - `axios` 스파이가 1번째 호출되었을 때 파라미터를 확인한다.
@@ -174,7 +175,7 @@ describe('Intersection Observer', () => {
 })
 ```
 
-위의 테스트 코드를 실행시키면 다음과 같은 에러가 발생한다. Web API 기능인 IntersectionObserver 생성자를 jsdom 환경에서 찾을 수 없기 때문에 문제가 발생한다.
+위 테스트 코드를 실행하면 다음과 같은 에러가 발생한다. Web API 기능인 IntersectionObserver 생성자를 jsdom 환경에서 찾을 수 없기 때문이다.
 
 ```
 IntersectionObserver is not defined
@@ -186,7 +187,7 @@ ReferenceError: IntersectionObserver is not defined
     ...
 ```
 
-이 에러를 해결하려면 가짜 `IntersectionObserver` 클래스를 만들어 제공한다. [스택 오버플로우](https://stackoverflow.com/questions/57008341/jest-testing-react-component-with-react-intersection-observer)를 탐색해보니 보통 다음과 같이 가짜 클래스를 만들어 사용하는 것으로 보인다.
+이 에러를 해결하려면 가짜 `IntersectionObserver` 클래스를 만들어 제공해야 한다. [스택 오버플로우](https://stackoverflow.com/questions/57008341/jest-testing-react-component-with-react-intersection-observer)를 찾아보니 보통 다음과 같이 가짜 클래스를 만들어 사용하는 것으로 보인다.
 
 ```js
 global.IntersectionObserver = class IntersectionObserver {
@@ -215,7 +216,7 @@ global.IntersectionObserver = class IntersectionObserver {
   - 관찰 중인 타겟이 `viewPort`에 존재하는지 판단한다.
   - 콜백 함수를 실행한다.
 - `isInViewPort` 함수
-  - `jsdom`은 `getBoundingClientRect` 기능을 지원하지 않으므로 실제 브라우저 환경과 동일한 기능을 구현하지 못 한다. ([출처](https://github.com/jsdom/jsdom/issues/1590))
+  - `jsdom`은 `getBoundingClientRect` 기능을 지원하지 않으므로 실제 브라우저 환경과 동일한 기능을 구현하지 못한다. ([출처](https://github.com/jsdom/jsdom/issues/1590))
 - `observe` 함수
   - 새로운 타겟을 등록한다.
 - `unobserve` 함수
@@ -262,7 +263,7 @@ const mockIntersectionObserver = class {
 }
 ```
 
-위에서 구현한 목 `IntersectionObserver` 클래스를 윈도우에 등록 후 테스트를 실행한다.
+위에서 구현한 목 `IntersectionObserver` 클래스를 윈도우에 등록한 뒤 테스트를 실행한다.
 
 ```jsx
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -339,13 +340,13 @@ describe('Intersection Observer', () => {
 })
 ```
 
-위에서 실패했던 단위 테스트는 정상적으로 통과한다.
+앞에서 실패했던 단위 테스트가 정상적으로 통과한다.
 
-<div class="block-break" align="left">
-  <img src="https://raw.githubusercontent.com/Junhyunny/junhyunny-blog-2022/main/how-to-test-intersection-observer-02.png" width="45%" class="image__border">
+<div class="block-break" align="center">
+  <img src="https://raw.githubusercontent.com/Junhyunny/junhyunny-blog-2022/main/how-to-test-intersection-observer-02.png" width="100%" class="image__border">
 </div>
 
-구현된 코드가 브라우저에서 정상적으로 동작한다.
+브라우저에서도 구현 코드가 정상적으로 동작한다.
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/Junhyunny/junhyunny-blog-2022/main/how-to-test-intersection-observer-03.gif" width="100%" class="image__border">
@@ -353,11 +354,11 @@ describe('Intersection Observer', () => {
 
 ## CLOSING
 
-IntersectionObserver API를 리액트에서 쉽게 사용하고 테스트할 수 있는 라이브러리가 있다. 사용하는 방법과 테스트 코드를 작성하는 포스트는 다음 글의 주제로 작성해 볼 생각이다.
+IntersectionObserver API를 리액트에서 쉽게 사용하고 테스트할 수 있는 라이브러리가 있다. 이 라이브러리를 사용하는 방법과 테스트 코드를 작성하는 방법은 다음 글에서 다뤄 볼 생각이다.
 
 - [react-intersection-observer][react-intersection-observer-link]
 
-Web API 기능이 포함된 비즈니스 로직을 단위 테스트로 검증하는 것은 좋은 방법은 아닌 것 같다. 테스트에 구현이 일부 포함되기 때문에 정확한 검증이 아닐 가능성이 높아진다. 이런 경우 E2E(end-to-end) 테스트를 통해 실제 동작을 테스트하는 것이 신뢰할 수 있는 테스트라는 생각이 들었다.
+Web API 기능이 포함된 비즈니스 로직을 단위 테스트로 검증하는 것은 좋은 방법은 아닌 것 같다. 테스트에 구현이 일부 포함되기 때문에 정확한 검증이 아닐 가능성이 높아진다. 이런 경우 E2E(end-to-end) 테스트로 실제 동작을 확인하는 편이 더 신뢰할 수 있는 테스트라는 생각이 들었다.
 
 #### TEST CODE REPOSITORY
 

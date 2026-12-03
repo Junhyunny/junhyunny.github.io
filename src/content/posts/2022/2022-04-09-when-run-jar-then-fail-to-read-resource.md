@@ -1,11 +1,12 @@
 ---
 title: "jar 파일 실행 시 리소스 읽기 오류"
 publishedAt: "2022-04-09"
-updatedAt: "2026-03-24T08:03:14+09:00"
+updatedAt: "2026-12-03T18:29:33+09:00"
 canonicalPath: "/java/spring-boot/when-run-jar-then-fail-to-read-resource/"
 categories:
   - "java"
   - "spring-boot"
+summary: "IDE에서는 읽히던 리소스 파일이 jar 실행 시 읽히지 않는 원인을 살펴보고, getResourceAsStream 메서드로 해결한 과정을 정리했다."
 recommendedPosts:
   - title: "스프링 부트 애플리케이션이 이미지 에셋(asset)을 못 찾는 문제"
     href: "https://junhyunny.github.io/spring-boot/cannot-find-static-resource/"
@@ -13,9 +14,7 @@ recommendedPosts:
 
 ## 1. Problem Context
 
-IDE(Integrated Development Environment) 환경에서 애플리케이션을 실행하면 리소스(resource) 파일을 정상적으로 읽을 수 있다. 빌드 결과물인 `jar` 패키징 파일을 실행하면 리소스 파일에 접근할 수 없는 현상이 있었다. jar 패키지 파일을 압축 해제 후 내부를 열어보면 필요한 리소스 파일을 정상적으로 찾을 수 있다.
-
-- 클래스패스(classpath)에서 pokemons.json 파일을 찾을 수 있다.
+IDE(Integrated Development Environment)에서 애플리케이션을 실행하면 리소스(resource) 파일을 정상적으로 읽을 수 있다. 그런데 빌드 결과물인 `jar` 파일을 실행하면 리소스 파일에 접근하지 못하는 현상이 있었다. jar 파일의 압축을 풀어 내부를 살펴보면 클래스패스(classpath)에 필요한 리소스 파일인 pokemons.json 파일이 정상적으로 들어 있다.
 
 ```
 ~/Desktop/action-in-blog-0.0.1-SNAPSHOT % tree BOOT-INF
@@ -72,11 +71,11 @@ BOOT-INF
 8 directories, 40 files
 ```
 
-리소스 파일을 읽을 때 코드는 다음과 같다.
+리소스 파일을 읽는 코드는 다음 순서로 동작한다.
 
 1. 클래스로더(classloader)로 해당 리소스 파일의 경로를 조회한다.
-2. 해당 경로의 파일을 FileReader 객체를 사용해 오픈(open)한다.
-3. BufferedReader 객체로부터 리소스 파일의 문자열을 읽어 PokemonResponse 객체로 변환 후 반환한다.
+2. 해당 경로의 파일을 FileReader 객체로 연다.
+3. BufferedReader 객체로 리소스 파일의 문자열을 읽고, PokemonResponse 객체로 변환해 반환한다.
 
 ```java
 @RestController
@@ -114,7 +113,7 @@ public class PokeomonController {
 
 ## 2. Cause of the problem
 
-jar 패키지 파일을 실행 후 pokemons.json 파일을 읽을 때 다음과 같은 에러가 발생한다.
+jar 파일을 실행한 뒤 pokemons.json 파일을 읽으면 다음과 같은 에러가 발생한다.
 
 - pokemons.json 파일 경로를 `jar` 패키지 내부에서 정상적으로 찾는다.
   - /action-in-blog/target/action-in-blog-0.0.1-SNAPSHOT.jar!/BOOT-INF/classes!/pokemons.json
@@ -136,15 +135,15 @@ java.io.FileNotFoundException: file:/Users/junhyunkang/Desktop/workspace/blog/bl
 ...
 ```
 
-잘 생각해보면 문제 원인이 명백하다. FileNotFoundException 예외가 발생한 이유는 파일이 없기 때문이다. pokemon.json 파일은 jar 패키지 파일 내부에 이진 데이터로 존재한다. 애플리케이션이 리소스를 읽을 때 경로가 jar 패키지 파일 내부의 클래스패스로 결정되기 때문에 이진 데이터를 파일로써 읽을 수 없는 것이 문제다.
+잘 생각해 보면 문제의 원인은 명백하다. FileNotFoundException 예외는 파일이 없어서 발생한다. pokemons.json 파일은 jar 파일 내부에 이진 데이터로 존재한다. 애플리케이션이 찾은 리소스 경로가 jar 파일 내부의 클래스패스이기 때문에 이 데이터를 파일로 읽을 수 없는 것이 문제다.
 
 ## 3. Solve the problem
 
-문제를 해결하려면 getResource 메서드가 아닌 `getResourceAsStream` 메서드를 사용해야 한다. getResourceAsStream 메서드는 리소스 파일을 읽을 수 있는 InputStream 객체를 반환한다. InputStream 객체를 사용해 패키지 내부 데이터를 읽는다.
+문제를 해결하려면 getResource 메서드 대신 `getResourceAsStream` 메서드를 사용해야 한다. getResourceAsStream 메서드는 리소스 파일을 읽을 수 있는 InputStream 객체를 반환하고, 이 객체로 패키지 내부의 데이터를 읽을 수 있다. 수정한 코드는 다음 순서로 동작한다.
 
 1. 클래스로더(classloader)로 해당 리소스 파일을 읽을 수 있는 InputStream 객체를 생성한다.
 2. InputStream 객체를 BufferedReader 객체에 주입한다.
-3. BufferedReader 객체로부터 리소스 파일의 문자열을 읽어 PokemonResponse 객체로 변환 후 반환한다.
+3. BufferedReader 객체로 리소스 파일의 문자열을 읽고, PokemonResponse 객체로 변환해 반환한다.
 
 ```java
 @RestController
@@ -181,7 +180,7 @@ public class PokeomonController {
 }
 ```
 
-jar 패키지 파일로 애플리케이션을 실행 후 테스트 해보면 getResourceAsStream 메서드를 사용했을 때 정상적으로 응답하는 것을 확인할 수 있다.
+jar 파일로 애플리케이션을 실행한 뒤 테스트해 보면 getResourceAsStream 메서드를 사용했을 때 정상적으로 응답하는 것을 확인할 수 있다.
 
 - /pokemons-fail 경로
   - getResource 메서드를 사용해 얻은 경로를 파일로 오픈한다.

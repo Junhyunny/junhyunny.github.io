@@ -1,21 +1,20 @@
 ---
 title: "React Router 테스트"
 publishedAt: "2022-04-05"
-updatedAt: "2026-03-28T11:14:57+09:00"
+updatedAt: "2026-12-03T18:27:43+09:00"
 canonicalPath: "/javascript/react/jest/react-router-test/"
 categories:
   - "javascript"
   - "react"
   - "jest"
+summary: "화면 전환을 검증하는 React Router 테스트 방법으로 실제 화면 컴포넌트, 화면 컴포넌트 스텁, useNavigate 스파이를 사용하는 방식을 비교해 정리했다."
 ---
 
 ## 0. 들어가면서
 
-화면이 정상적으로 바뀌었는지 확인할 수 있는 테스트 방법을 몇 가지 정리해보았다. 상황에 맞고, 팀원들 혹은 페어(pair)가 동의하는 방법으로 테스트를 작성하면 좋을 것 같다. 테스트 코드를 읽고 이해하는데 도움을 주는 구현체 코드를 우선 확인해보겠다.
+화면이 정상적으로 바뀌었는지 확인하는 테스트 방법을 몇 가지 정리했다. 상황에 맞고 팀원이나 페어(pair)가 동의하는 방법으로 테스트를 작성하면 좋을 것 같다.
 
-##### 실제 구현 코드
-- `React Router V6`를 사용하였다.
-- 간단하게 버튼을 눌러 다음 화면으로 넘어가는 기능이 존재한다.
+테스트 코드를 이해하는 데 도움이 되도록 구현 코드를 먼저 살펴보자. `React Router V6`를 사용했고, 버튼을 누르면 다음 화면으로 넘어가는 간단한 기능이다.
 
 ```jsx
 import './App.css'
@@ -41,15 +40,14 @@ export default App
 
 ## 1. 개발된 화면 컴포넌트 사용
 
-이미 개발된 화면이 있다면 이를 사용한다. 개발된 화면을 특정 지을 수 있는 문구가 화면에 존재하는지 확인한다.
+이미 개발된 화면이 있다면 그 화면을 사용한다. 화면 전환 후 개발된 화면을 특정할 수 있는 문구가 화면에 있는지 확인한다. 이 방법은 다음과 같은 특징이 있다.
 
-다음과 같은 특징이 있다.
-- 테스트를 위한 `MemoryRouter`가 필요하다.
-  - 에러 발생 - `Error: useNavigate() may be used only in the context of a <Router> component.`
-- `FirstPage` 화면 컴포넌트에 문구가 변경된다면 해당 테스트가 깨진다.
-- 실제 구현된 화면 컴포넌트가 없다면 테스트가 불가능하다. 
+- 테스트를 위한 `MemoryRouter`가 필요하다. 없으면 다음 에러가 발생한다.
+  - `Error: useNavigate() may be used only in the context of a <Router> component.`
+- `FirstPage` 화면 컴포넌트의 문구가 바뀌면 테스트가 깨진다.
+- 실제로 구현된 화면 컴포넌트가 없으면 테스트할 수 없다.
 
-##### 테스트 코드
+테스트 코드는 다음과 같다.
 
 ```jsx
 import { render, screen } from '@testing-library/react'
@@ -77,14 +75,13 @@ it('route FirstPage', () => {
 
 ## 2. 화면 컴포넌트 스텁 사용
 
-개발된 화면이 없다면 테스트를 위한 화면 컴포넌트를 스터빙(stubbing)한다.
+개발된 화면이 없다면 테스트를 위한 화면 컴포넌트를 스터빙(stubbing)한다. 이 방법은 다음과 같은 특징이 있다.
 
-다음과 같은 특징이 있다.
-- 테스트를 위한 `MemoryRouter`가 필요하다.
-  - 에러 발생 - `Error: useNavigate() may be used only in the context of a <Router> component.`
-- 아직 개발되지 않은 화면 컴포넌트 테스트에 유용하다.
+- 테스트를 위한 `MemoryRouter`가 필요하다. 없으면 다음 에러가 발생한다.
+  - `Error: useNavigate() may be used only in the context of a <Router> component.`
+- 아직 개발되지 않은 화면으로 전환하는 기능을 테스트할 때 유용하다.
 
-##### 테스트 코드
+테스트 코드는 다음과 같다.
 
 ```jsx
 import { render, screen } from '@testing-library/react'
@@ -112,15 +109,12 @@ it('route FirstPage - 2', () => {
 
 ## 3. navigate 스파이 사용
 
-`react-router-dom` 모듈의 기능을 재정의한다. 다른 기능들은 모두 실제 기능을 사용하고, `useNavigate` 훅(hook)만 재정의한다.
-- `useNavigate` 훅을 통해 반환되는 `navigate` 함수를 `jest`가 만들어준 스파이로 변경한다. 
-- 화면 전환 이벤트가 발생했을 때 적절한 횟수, 경로로 `navigate` 스파이를 호출했는지 확인한다.
+`react-router-dom` 모듈의 다른 기능은 모두 실제 기능을 사용하고, `useNavigate` 훅(hook)만 재정의한다. `useNavigate` 훅이 반환하는 `navigate` 함수를 `jest`가 만든 스파이로 바꾸고, 화면 전환 이벤트가 발생했을 때 `navigate` 스파이가 적절한 횟수와 경로로 호출됐는지 확인한다. 이 방법은 다음과 같은 특징이 있다.
 
-다음과 같은 특징이 있다.
-- `useNavigate` 훅을 오버라이딩하였기 때문에 `MemoryRouter`가 불필요하다.
-- 아직 개발되지 않은 화면 컴포넌트 테스트에 유용하다.
+- `useNavigate` 훅을 재정의했기 때문에 `MemoryRouter`가 필요 없다.
+- 아직 개발되지 않은 화면으로 전환하는 기능을 테스트할 때 유용하다.
 
-##### 테스트 코드
+테스트 코드는 다음과 같다.
 
 ```jsx
 import { render, screen } from '@testing-library/react'
@@ -144,4 +138,5 @@ it('route FirstPage - 3', () => {
 ```
 
 #### TEST CODE REPOSITORY
+
 - <https://github.com/Junhyunny/blog-in-action/tree/master/2022-04-05-react-router-test>

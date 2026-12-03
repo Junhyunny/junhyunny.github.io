@@ -18,7 +18,7 @@ wip 브랜치에서 고쳐 쓴 뒤 `9b7e90c4`에서 master로 병합한 기술 �
 - [x] `src/content/posts/2022/2022-03-28-maven-lifecycle-and-surfire-failsafe-plugins.md` — Maven 라이프사이클과 테스트 플러그인
 - [x] `src/content/posts/2022/2022-04-02-selective-bean-injection-using-profiles-annotation.md` — @Profile 애너테이션을 사용한 선택적 빈(bean) 주입
 - [x] `src/content/posts/2022/2022-04-04-javascript-hoisting.md` — JavaScript 호이스팅(Hoisting)
-- [ ] `src/content/posts/2022/2022-04-05-react-router-test.md` — React Router 테스트
+- [x] `src/content/posts/2022/2022-04-05-react-router-test.md` — React Router 테스트
 - [x] `src/content/posts/2022/2022-04-10-spring-request-date-format.md` — Spring 요청 날짜 포맷 처리
 - [x] `src/content/posts/2022/2022-04-11-how-to-stub-java-static-method.md` — Java 정적 메서드 스터빙 방법
 - [x] `src/content/posts/2022/2022-04-23-carousel-effect.md` — 캐러셀(Carousel) 효과 구현

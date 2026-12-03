@@ -1,12 +1,13 @@
 ---
 title: "Vite 리액트(React) 테스트 환경 설정하기"
 publishedAt: "2022-03-13"
-updatedAt: "2026-03-24T08:03:14+09:00"
+updatedAt: "2026-12-03T17:34:10+09:00"
 canonicalPath: "/react/vite/jest/react-test-environment/"
 categories:
   - "react"
   - "vite"
   - "jest"
+summary: "테스트 환경이 없는 Vite 리액트 17 프로젝트에 Babel과 Jest 설정을 추가하는 방법과 설정 중 만난 에러들의 해결 방법을 정리했다."
 recommendedPosts:
   - title: "리액트(React) 앱 Vitest 설정하기"
     href: "https://junhyunny.github.io/vite/react/setup-vitest-for-react-application/"
@@ -14,10 +15,10 @@ recommendedPosts:
 
 ## 0. 들어가면서
 
-CRA(Create React App)를 사용하면 테스트 환경까지 구성해준다. Vite 번들러를 사용하면 리액트 프로젝트를 만들면 테스트 코드를 위한 환경이 구성되어 있지 않다. 이번 글은 Vite 번들러에서 테스트 환경을 구축하는 방법에 대해 정리했다. 이 글을 참조할 때는 다음 내용을 주의하길 바란다.
+CRA(Create React App)를 사용하면 테스트 환경까지 구성해 준다. 반면 Vite 번들러로 리액트 프로젝트를 만들면 테스트 코드를 위한 환경이 구성되어 있지 않다. 이번 글에서는 Vite 번들러로 만든 프로젝트에 테스트 환경을 구축하는 방법을 정리했다. 이 글을 참고할 때는 다음 내용에 주의하길 바란다.
 
-- 이 글은 리액트 17버전을 사용한다. 
-- 현 시점 Vite 최신 버전을 사용하면 리액트 18 버전이 설치된다. 
+- 이 글은 리액트 17 버전을 사용한다.
+- 현재 시점에 Vite 최신 버전을 사용하면 리액트 18 버전이 설치된다.
 - 리액트 18 버전을 사용하면 이 글에서 소개하는 환경 구축이 잘 되지 않을 수 있다.
 
 이 글에서 사용한 패키지 정보는 다음과 같다.
@@ -55,7 +56,7 @@ CRA(Create React App)를 사용하면 테스트 환경까지 구성해준다. Vi
 }
 ```
 
-## 1. Create React App with Vite
+## 1. Vite로 리액트 프로젝트 생성
 
 터미널에서 명령어로 프로젝트를 쉽게 생성할 수 있다.
 
@@ -73,7 +74,7 @@ Done. Now run:
   npm run dev
 ```
 
-프로젝트 구조는 다음과 같다. 
+프로젝트 구조는 다음과 같다.
 
 ```
 ./
@@ -90,26 +91,18 @@ Done. Now run:
 └── vite.config.js
 ```
 
-## 2. Setup test environment
+## 2. 테스트 환경 설정
 
-필요한 라이브러리를 설치한다. 
+필요한 라이브러리를 설치한다. 각 라이브러리의 역할은 다음과 같다.
 
-- @babel/preset-env 
-  - 타겟 환경에 필요한 구문 변환, 브라우저 폴리필(polyfill)을 제공한다.
-- @babel/preset-react 
-  - `JSX`로 작성된 코드들을 `createElement` 함수를 이용한 코드로 변환한다.
-- @babel/plugin-transform-runtime 
-  - 바벨이 트랜스파일링하는 과정에서 폴리필이 필요한 부분을 내부 헬퍼 함수로 치환한다.
-- @testing-library/jest-dom 
-  - `Jest`를 위한 DOM 요소 매쳐(matcher)들을 제공한다.
-- @testing-library/react 
-  - 리액트를 위한 테스트 라이브러리다.
-- @testing-library/user-event 
-  - 사용자의 이벤트를 발생시킬 수 있는 라이브러리다.
-- identity-obj-proxy 
-  - 임포트(import)한 CSS 모듈 등을 목(mock) 데이터로 사용할 수 있게 도와주는 라이브러리다.
-- jest 
-  - 테스트 라이브러리다.
+- `@babel/preset-env` - 대상 환경에 필요한 구문 변환과 브라우저 폴리필(polyfill)을 제공한다.
+- `@babel/preset-react` - `JSX`로 작성된 코드를 `createElement` 함수를 사용하는 코드로 변환한다.
+- `@babel/plugin-transform-runtime` - 바벨이 트랜스파일링하는 과정에서 폴리필이 필요한 부분을 내부 헬퍼 함수로 치환한다.
+- `@testing-library/jest-dom` - `Jest`를 위한 DOM 요소 매처(matcher)를 제공한다.
+- `@testing-library/react` - 리액트를 위한 테스트 라이브러리다.
+- `@testing-library/user-event` - 사용자 이벤트를 발생시킬 수 있는 라이브러리다.
+- `identity-obj-proxy` - 임포트(import)한 CSS 모듈 등을 목(mock) 데이터로 사용할 수 있게 도와주는 라이브러리다.
+- `jest` - 테스트 라이브러리다.
 
 ``` 
 $ npm install -D @babel/preset-env\
@@ -132,12 +125,10 @@ found 0 vulnerabilities
 
 ### 2.1. .babelrc
 
-바벨(babel) 설정이 필요하다.
+바벨(Babel) 설정을 추가한다. 각 속성의 의미는 다음과 같다.
 
-- presets
-  - 목적에 맞게 여러 개의 플러그인들을 모아 놓은 프리셋들을 추가한다.
-- plugins
-  - 실제 변환 작업을 처리하는 플러그인들을 추가한다.
+- `presets` - 목적에 맞게 여러 플러그인을 모아 놓은 프리셋을 추가한다.
+- `plugins` - 실제 변환 작업을 처리하는 플러그인을 추가한다.
 
 ```json
 {
@@ -162,19 +153,13 @@ found 0 vulnerabilities
 
 ### 2.2. jest.config.js
 
-테스트 라이브러리 Jest를 위한 설정이 필요하다. 아래에서 언급하지 않는 속성은 이 [링크](https://jestjs.io/docs/configuration)를 참고하길 바란다.
+테스트 라이브러리 Jest를 위한 설정을 추가한다. 아래에서 언급하지 않는 속성은 이 [링크](https://jestjs.io/docs/configuration)를 참고하길 바란다.
 
-- `testEnvironment`
-  - 테스트 환경을 지정한다. 
-  - 기본 값은 `"node"`이다.
-- `moduleNameMapper`
-  - 이미지, 스타일 같은 리소스들에 대한 스터빙(stubbing)을 처리할 모듈을 지정한다.
-- `setupFilesAfterEnv`
-  - 테스트 코드가 실행되기 전에 테스팅 프레임워크 설정을 위한 코드를 수행시킬 모듈의 경로를 지정한다.
-- `testMatch`
-  - 테스트 대상 파일들의 경로들을 지정한다.
-- `transformIgnorePatterns`
-  - 변환 대상이 아닌 경로들을 지정한다.
+- `testEnvironment` - 테스트 환경을 지정한다. 기본값은 `"node"`이다.
+- `moduleNameMapper` - 이미지, 스타일 같은 리소스를 스터빙(stubbing)할 모듈을 지정한다.
+- `setupFilesAfterEnv` - 테스트 코드가 실행되기 전에 테스트 프레임워크 설정 코드를 실행할 모듈의 경로를 지정한다.
+- `testMatch` - 테스트 대상 파일의 경로를 지정한다.
+- `transformIgnorePatterns` - 변환 대상이 아닌 경로를 지정한다.
 
 ```js
 module.exports = {
@@ -189,7 +174,7 @@ module.exports = {
 }
 ```
 
-이미지 리소스 스터빙을 위해 사용하는 `fileMock.js` 파일은 직접 선언해야 한다. `/__mocks__` 경로에 fileMock.js 파일을 만들고 다음 코드를 추가한다.
+이미지 리소스 스터빙에 사용하는 `fileMock.js` 파일은 직접 만들어야 한다. `/__mocks__` 경로에 `fileMock.js` 파일을 만들고 다음 코드를 추가한다.
 
 ```js
 module.exports = 'test-file-stub'
@@ -203,9 +188,9 @@ module.exports = 'test-file-stub'
 import '@testing-library/jest-dom'
 ```
 
-## 3. Run Test Code
+## 3. 테스트 코드 실행
 
-테스트 코드 App.test.jsx 파일을 만들고 다음과 같은 테스트 코드를 작성한다. 기본으로 작성된 코드를 대상으로 테스트 코드를 작성한다.
+`App.test.jsx` 파일을 만들고, 프로젝트에 기본으로 작성된 코드를 대상으로 다음과 같은 테스트 코드를 작성한다.
 
 ```jsx
 import { render, screen, waitFor } from "@testing-library/react";
@@ -233,17 +218,17 @@ describe("App", () => {
 
 테스트 코드를 실행하면 정상적으로 통과한다.
 
-<div align="left">
-  <img src="https://raw.githubusercontent.com/Junhyunny/junhyunny-blog-2022/main/react-test-environment-01.png" width="70%" class="image__border">
+<div align="center">
+  <img src="https://raw.githubusercontent.com/Junhyunny/junhyunny-blog-2022/main/react-test-environment-01.png" width="100%" class="image__border">
 </div>
 
-## 4. Errors when setup test environment
+## 4. 테스트 환경 설정 중 만난 에러
 
-테스트 코드를 실행할 때 만난 에러들에 대해 정리했다.
+테스트 코드를 실행할 때 만난 에러들을 정리했다.
 
 ### 4.1. SyntaxError - Cannot use import statement outside a module
 
-다음과 같은 에러를 만난다. 
+다음과 같은 에러를 만난다.
 
 ```
   ● Test suite failed to run
@@ -280,7 +265,7 @@ describe("App", () => {
       at TestScheduler.scheduleTests (node_modules/@jest/core/build/TestScheduler.js:333:13)
 ```
 
-jest.setup.js 파일에서 `import` 구문을 정상적으로 인식하지 못하는 케이스다. .babelrc 파일 presets 설정에 `@babel/preset-env`을 추가하면 해당 에러가 해결된다.
+`jest.setup.js` 파일의 `import` 구문을 정상적으로 인식하지 못하는 경우다. `.babelrc` 파일의 `presets` 설정에 `@babel/preset-env`를 추가하면 해결된다.
 
 ```json
 {
@@ -305,7 +290,7 @@ jest.setup.js 파일에서 `import` 구문을 정상적으로 인식하지 못�
 
 ### 4.2. SyntaxError - Unexpected token '<'
 
-logo.svg 파일의 `<` 문자를 정상적으로 인식하지 못하는 에러가 발생한다.
+`logo.svg` 파일의 `<` 문자를 정상적으로 인식하지 못하는 에러가 발생한다.
 
 ```
   ● Test suite failed to run
@@ -349,7 +334,7 @@ logo.svg 파일의 `<` 문자를 정상적으로 인식하지 못하는 에러�
       at Object.<anonymous> (src/App.jsx:2:1)
 ```
 
-jest.config.js 파일의 moduleNameMapper 속성에 스타일, svg 리소스 관련 설정을 추가한다. 
+`jest.config.js` 파일의 `moduleNameMapper` 속성에 스타일, SVG 리소스 관련 설정을 추가한다.
 
 ```js
 module.exports = {
@@ -366,7 +351,7 @@ module.exports = {
 
 ### 4.3. TypeError - symbol is not a function
 
-`<img>` 태그를 함수로 인식하지 못하는 문제가 발생한다. 
+`<img>` 태그를 함수로 인식하지 못하는 문제가 발생한다.
 
 ```
   console.error
@@ -396,7 +381,7 @@ TypeError: symbol is not a function
     at setInitialProperties (/Users/junhyunk/Desktop/workspace/toy-projects/web-crawler/node_modules/react-dom/cjs/react-dom.development.js:9135:3)
 ```
 
-jest.config.js 파일의 moduleNameMapper 속성에 이미지 리소스 관련 속성에 위에서 만든 목(mock) 파일 경로를 지정해준다.
+`jest.config.js` 파일의 `moduleNameMapper` 속성 중 이미지 리소스 항목에 앞에서 만든 목(mock) 파일 경로를 지정한다.
 
 ```js
 module.exports = {
@@ -411,7 +396,7 @@ module.exports = {
 }
 ```
 
-fileMock.js 파일 내용은 다음과 같다.
+`fileMock.js` 파일 내용은 다음과 같다.
 
 ```js
 module.exports = 'test-file-stub'
@@ -419,7 +404,7 @@ module.exports = 'test-file-stub'
 
 ### 4.4. toBeInTheDocument is not a function
 
-Jest에서 제공하는 toBeInTheDocument 함수를 인식하지 못한다. 
+Jest에서 제공하는 `toBeInTheDocument` 함수를 인식하지 못한다.
 
 ```
 expect(...).toBeInTheDocument is not a function
@@ -431,7 +416,7 @@ TypeError: expect(...).toBeInTheDocument is not a function
     ...
 ```
 
-`jest.config.js` 파일에 테스트 실행을 위한 설정 코드가 작성된 jest.setup.js 파일의 경로를 지정한다. 
+`jest.config.js` 파일에 테스트 실행을 위한 설정 코드가 작성된 `jest.setup.js` 파일의 경로를 지정한다.
 
 ```js
 module.exports = {
@@ -448,7 +433,7 @@ module.exports = {
 
 ### 4.5. ReferenceError - document is not defined
 
-테스트 환경의 HTML 문서에서 돔(dom) 정보를 파싱하지 못하는 에러가 발생한다.
+테스트 환경에서 HTML 문서의 DOM 정보를 파싱하지 못하는 에러가 발생한다.
 
 ```
 document is not defined
@@ -461,7 +446,7 @@ ReferenceError: document is not defined
     ...
 ```
 
-jest.config.js 파일에 `testEnvironment` 속성을 `jsdom`으로 지정한다.
+`jest.config.js` 파일의 `testEnvironment` 속성을 `jsdom`으로 지정한다.
 
 ```js
 module.exports = {
@@ -491,7 +476,7 @@ ReferenceError: React is not defined
     ...
 ```
 
-.babelrc 파일에 추가한 `@babel/preset-react` 런타임 설정을 `automatic`으로 변경한다.
+`.babelrc` 파일에 추가한 `@babel/preset-react`의 `runtime` 설정을 `automatic`으로 변경한다.
 
 ```json
 {
@@ -516,7 +501,7 @@ ReferenceError: React is not defined
 
 ### 4.7. ReferenceError - regeneratorRuntime is not defined
 
-이 문제는 `async/await` 문법을 해석하기 위한 `regenerator`가 제공되지 않아 발생한다.
+이 문제는 `async/await` 문법을 처리하는 데 필요한 `regenerator`가 제공되지 않아 발생한다.
 
 ```
   ● Test suite failed to run
@@ -539,7 +524,7 @@ ReferenceError: React is not defined
       at runCLI (node_modules/@jest/core/build/cli/index.js:173:3)
 ```
 
-.babelrc 파일에 `@babel/plugin-transform-runtime`을 플러그인에 추가한다. 
+`.babelrc` 파일의 `plugins`에 `@babel/plugin-transform-runtime`을 추가한다.
 
 ```json
 {

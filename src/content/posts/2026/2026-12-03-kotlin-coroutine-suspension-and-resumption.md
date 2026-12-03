@@ -653,7 +653,7 @@ class Coroutine6 extends SuspendLambda {
  Worker-3 Stack                 Heap
 ┌───────────────────┐       ┌───────────────────┐
 │                   │       │ Coroutine6        │
-│ 다른 Task 실행     │       │                   │
+│ (other Task)      │       │                   │
 │                   │       │ label = 1         │
 │                   │       │ I$0 = 20          │
 │                   │       │ I$1 = 30          │
@@ -682,7 +682,7 @@ class Coroutine6 extends SuspendLambda {
 │ invokeSuspend()   │       │ Coroutine6        │
 │                   │       │                   │
 │ c = 30 ───────────┼──────►│ I$0 = 30          │
-│                   │       │ I$1 = 30 (미사용)  │
+│                   │       │ I$1 = 30 (unused) │
 │                   │       │ label = 2         │
 └───────────────────┘       └───────────────────┘
 ```
@@ -693,9 +693,9 @@ class Coroutine6 extends SuspendLambda {
  Worker-1 Stack                 Heap
 ┌───────────────────┐       ┌───────────────────┐
 │                   │       │ Coroutine6        │
-│ 다른 Task 실행     │       │                   │
+│ (other Task)      │       │                   │
 │                   │       │ I$0 = 30          │
-│                   │       │ I$1 = 30 (미사용)  │
+│                   │       │ I$1 = 30 (unused) │
 │                   │       │ label = 2         │
 └───────────────────┘       └───────────────────┘
 ```
@@ -708,7 +708,7 @@ class Coroutine6 extends SuspendLambda {
 │ invokeSuspend()   │       │ Coroutine6        │
 │                   │       │                   │
 │ c = 30 ◄──────────┼───────│ I$0 = 30          │
-│                   │       │ I$1 = 30 (미사용)  │
+│                   │       │ I$1 = 30 (unused) │
 │ println(c)        │       │ label = 2         │
 └───────────────────┘       └───────────────────┘
 ```

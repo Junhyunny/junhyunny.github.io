@@ -172,27 +172,22 @@ console.log('After function!');
 ### 3.1. 1st Quiz
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/QWqBOPJ?default-tab=js,result" title="1st Quiz" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/QWqBOPJ/">CodePen에서 예제 열기</a></p>
 
 ### 3.2. 2nd Quiz
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/yLzxyxy?default-tab=js,result" title="2nd Quiz" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/yLzxyxy/">CodePen에서 예제 열기</a></p>
 
 ### 3.3. 3rd Quiz
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/poWOvQv?default-tab=js,result" title="3rd Quiz" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/poWOvQv/">CodePen에서 예제 열기</a></p>
 
 ### 3.4. 4th Quiz
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/YzrOPdL?default-tab=js,result" title="4th Quiz" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/YzrOPdL/">CodePen에서 예제 열기</a></p>
 
 ### 3.5. 5th Quiz
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/ZEXMYwW?default-tab=js,result" title="5th Quiz" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/ZEXMYwW/">CodePen에서 예제 열기</a></p>
 
 #### REFERENCE
 

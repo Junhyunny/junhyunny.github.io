@@ -227,7 +227,6 @@ function restart() {
 버튼을 클릭하면 애니메이션이 동작하는 것을 확인할 수 있다.
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/eYQwBgZ?default-tab=css,result" title="Resatrt CSS Animation by JavaScript" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/eYQwBgZ/">CodePen에서 예제 열기</a></p>
 
 #### REFERENCE
 

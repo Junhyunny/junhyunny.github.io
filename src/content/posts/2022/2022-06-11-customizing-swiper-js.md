@@ -164,7 +164,6 @@ new Swiper("#my-swiper", {
 ### 2.4. 결과
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/RwQqveE?default-tab=result" title="Customizing Pagination Swiper" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/RwQqveE/">CodePen에서 예제 열기</a></p>
 
 ## 3. Customizing Navigation
 
@@ -290,7 +289,6 @@ new Swiper("#my-swiper", {
 ### 3.4. 결과
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/oNEQVER?default-tab=result" title="Customizing Navigation" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/oNEQVER/">CodePen에서 예제 열기</a></p>
 
 #### REFERENCE
 - <https://swiperjs.com/>

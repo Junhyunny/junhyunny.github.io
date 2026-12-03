@@ -179,4 +179,3 @@ closeButton.addEventListener("click", () => {
 ## 2. 결과
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/bGaXeWE?default-tab=js,result" title="Slide In/Out Effect" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/bGaXeWE/">CodePen에서 예제 열기</a></p>

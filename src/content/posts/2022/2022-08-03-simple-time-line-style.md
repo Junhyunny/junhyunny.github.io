@@ -207,4 +207,3 @@ categories:
 ## 2. 결과
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/yLKKYvj?default-tab=result" title="Simple Timeline Style" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/yLKKYvj/">CodePen에서 예제 열기</a></p>

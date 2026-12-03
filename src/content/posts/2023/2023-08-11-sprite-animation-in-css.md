@@ -89,7 +89,6 @@ CSS @keyframes 기능과 여러 개의 프레임(frame)으로 나눠진 이미�
 ### 2.3. Result
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/JjeQRKj?default-tab=css,result" title="Sprite Image Animation" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/JjeQRKj/">CodePen에서 예제 열기</a></p>
 
 #### REFERENCE
 

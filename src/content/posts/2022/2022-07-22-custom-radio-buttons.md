@@ -162,4 +162,3 @@ categories:
 ## 2. 결과
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/eYMRNqZ?default-tab=result" title="Custom Radio Button" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/eYMRNqZ/">CodePen에서 예제 열기</a></p>

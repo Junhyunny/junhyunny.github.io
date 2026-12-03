@@ -200,4 +200,3 @@ menusItems.forEach((menu) => {
 ## 2. 결과
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/ZErmmgq?default-tab=result" title="Drop Down Menu" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/ZErmmgq/">CodePen에서 예제 열기</a></p>

@@ -44,7 +44,6 @@ summary: "표준 DOM 이벤트 흐름의 세 단계와 이벤트 버블링, 캡�
   - `paragraph` > `div` 순으로 클릭 이벤트 핸들러가 동작한다.
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/BaJKgKM?default-tab=html,result" title="Event Bubbling" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/BaJKgKM/">CodePen에서 예제 열기</a></p>
 
 ### 2.1. event.target과 event.currentTarget
 
@@ -61,7 +60,6 @@ summary: "표준 DOM 이벤트 흐름의 세 단계와 이벤트 버블링, 캡�
 - 알럿(alert) 창으로 `target` 객체와 `currentTarget` 객체를 확인할 수 있다.
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/bGapPPV?default-tab=js,result" title="target and currentTarget" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/bGapPPV/">CodePen에서 예제 열기</a></p>
 
 ### 2.2. stopPropagation 함수
 
@@ -76,7 +74,6 @@ summary: "표준 DOM 이벤트 흐름의 세 단계와 이벤트 버블링, 캡�
 - `a` 엘리먼트에서 발생한 클릭 이벤트가 `div` 엘리먼트까지 전달되지 않는다.
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/jOYqgLw?default-tab=html,result" title="stopPropagation function" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/jOYqgLw/">CodePen에서 예제 열기</a></p>
 
 ## 3. 이벤트 캡처
 
@@ -97,7 +94,6 @@ element.addEventListener('click', eventHandler, true)
   - `paragraph` 엘리먼트를 클릭하면 `div` > `paragraph` 순으로 클릭 이벤트 핸들러가 동작한다.
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/MWryNrV?default-tab=js,result" title="Event Capturing" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/MWryNrV/">CodePen에서 예제 열기</a></p>
 
 #### REFERENCE
 

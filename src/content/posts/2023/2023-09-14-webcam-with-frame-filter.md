@@ -287,7 +287,6 @@ video.addEventListener("canplay", paintToCanvas);
   - <https://codepen.io/junhyunny/pen/MWZoRmw>
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/MWZoRmw?default-tab=html,js" title="Webcam Frame Filters" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/MWZoRmw/">CodePen에서 예제 열기</a></p>
 
 #### REFERENCE
 

@@ -343,7 +343,6 @@ function scan(number) {
 코드펜(codepen)을 통해 테스트 가능하다.
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/bGzwbyW?default-tab=result" title="Puzzle" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/bGzwbyW/">CodePen에서 예제 열기</a></p>
 
 #### TEST CODE REPOSITORY
 

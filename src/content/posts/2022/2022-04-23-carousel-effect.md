@@ -86,7 +86,6 @@ categories:
 - 다음 인덱스 엘리먼트에 `active` 클래스를 추가한다.
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/JjMVgmN?default-tab=js,result" title="Carousel text fade in" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/JjMVgmN/">CodePen에서 예제 열기</a></p>
 
 ## 2. 이미지 슬라이드 효과
 
@@ -212,7 +211,6 @@ categories:
   - 마지막 엘리먼트 다음에 등장할 엘리먼트는 동일 레벨 엘리먼트 중에 첫 엘리먼트이다.
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/WNdBeEr?default-tab=js,result" title="Image Carousel Slide" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/WNdBeEr/">CodePen에서 예제 열기</a></p>
 
 #### REFERENCE
 

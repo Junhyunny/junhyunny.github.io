@@ -333,7 +333,6 @@ colorChange(scoreBar);
 전체 코드와 동작은 아래 코드펜에서 확인할 수 있다.
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/LYwEXbO?default-tab=html,result" title="Custom slider" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/LYwEXbO/">CodePen에서 예제 열기</a></p>
 
 #### REFERENCE
 

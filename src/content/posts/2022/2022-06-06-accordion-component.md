@@ -168,7 +168,6 @@ function openAccordion(event) {
 ## 2. 결과
 
 <iframe class="codepen" src="https://codepen.io/Junhyunny/embed/XWZBPRN?default-tab=result" title="Accordion View" loading="lazy" allowfullscreen></iframe>
-<p><a href="https://codepen.io/Junhyunny/pen/XWZBPRN/">CodePen에서 예제 열기</a></p>
 
 #### REFERENCE
 - <https://www.w3schools.com/howto/howto_js_accordion.asp>

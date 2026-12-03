@@ -1,11 +1,12 @@
 ---
 title: "JWT(Json Web Token) 발행과 재발행"
 publishedAt: "2022-02-20"
-updatedAt: "2026-03-24T08:03:14+09:00"
+updatedAt: "2026-12-03T17:22:41+09:00"
 canonicalPath: "/spring-boot/spring-security/issue-and-reissue-json-web-token/"
 categories:
   - "spring-boot"
   - "spring-security"
+summary: "스프링 시큐리티 인증 프로세스에 맞춰 로그인 시 액세스 토큰과 리프레시 토큰을 발행하고, 리프레시 토큰으로 JWT를 재발행하는 기능을 구현했다."
 recommendedPosts:
   - title: "JWT(Json Web Token)"
     href: "https://junhyunny.github.io/information/json-web-token/"
@@ -15,48 +16,48 @@ recommendedPosts:
     href: "https://junhyunny.github.io/spring-boot/spring-security/make-authentication-provider/"
 ---
 
-## 1. Spring Security Authentication Process with JWT
+## 1. JWT를 사용한 스프링 시큐리티 인증 과정
 
-이번 글은 토큰 발행과 재발행과 관련된 로직을 다룬다. 구현 코드를 설명하기에 앞서 스프링 시큐리티(spring security) 프레임워크의 기본적인 인증 프로세스와 의도하고 있는 인증 프로세스를 다시 정리해보자
+이번 글은 토큰 발행, 재발행과 관련된 로직을 다룬다. 구현 코드를 설명하기에 앞서 스프링 시큐리티(Spring Security) 프레임워크의 기본 인증 과정과 이 글에서 의도한 인증 과정을 다시 정리해 보자. 기본 인증 과정은 다음과 같다.
 
-1. AuthenticationFilter 인스턴스는 AuthenticationManager 인스턴스에게 인증 절차를 위임한다.
-2. AuthenticationManager 인스턴스는 AuthenticationProvider 인스턴스에게 인증 절차를 위임한다.
-3. 기본적으로 사용되는 인증 제공자는 DaoAuthenticationProvider 객체다.
-4. DaoAuthenticationProvider 객체는 데이터베이스에서 사용자 정보를 조회하기 위해 UserDetailsService 인스턴스를 사용한다.
-5. 이 단계에서 프레임워크를 이용하는 개발자가 구현한 객체가 사용된다.
-  - UserDetailsService 인터페이스를 구현한 CustomUserDetailsService 클래스가 사용된다.
-  - 영속성 관련 기술 스택에 따라 적절하게 데이터베이스에서 사용자 정보를 조회한다.
+1. `AuthenticationFilter` 인스턴스는 `AuthenticationManager` 인스턴스에 인증 절차를 위임한다.
+2. `AuthenticationManager` 인스턴스는 `AuthenticationProvider` 인스턴스에 인증 절차를 위임한다.
+3. 기본으로 사용되는 인증 제공자는 `DaoAuthenticationProvider` 객체다.
+4. `DaoAuthenticationProvider` 객체는 데이터베이스에서 사용자 정보를 조회하기 위해 `UserDetailsService` 인스턴스를 사용한다.
+5. 이 단계에서 프레임워크를 사용하는 개발자가 구현한 객체가 사용된다.
+  - `UserDetailsService` 인터페이스를 구현한 `CustomUserDetailsService` 클래스가 사용된다.
+  - 영속성 관련 기술 스택에 따라 적절한 방법으로 데이터베이스에서 사용자 정보를 조회한다.
 
 <div class="block-break" align="center">
   <img src="https://raw.githubusercontent.com/Junhyunny/junhyunny-blog-2022/main/issue-and-reissue-json-web-token-01.png" width="100%" class="image__border">
 </div>
 
-위 인증 프로세스에 JWT(json web token)을 사용한 인증 프로세스를 얹었다. 관련된 내용은 [이전 글][make-authentication-provider-link]에서 다뤘으니 짧게 살펴보자.
+위 인증 과정에 JWT(Json Web Token)를 사용한 인증 과정을 얹었다. 관련 내용은 [이전 글][make-authentication-provider-link]에서 다뤘으니 짧게 살펴보자.
 
-1. AuthenticationFilter 인스턴스에서 HTTP 요청 헤더로부터 JWT을 추출한다.
-2. AuthenticationFilter 인스턴스는 AuthenticationManager 인스턴스에게 인증 절차를 위임하며, JWT을 전달한다.
-3. AuthenticationManager 인스턴스는 AuthenticationProvider 인스턴스에게 인증 절차를 위임하며, JWT을 전달한다.
-4. 인증 매니저 객체는 [이전 글][make-authentication-provider-link]에서 구현한 JwtAuthenticationProvider 객체를 사용한다. 토큰의 유효성만 확인하기 때문에 UserDetailsService 인스턴스를 사용할 필요가 없다.
+1. `AuthenticationFilter` 인스턴스는 HTTP 요청 헤더에서 JWT를 추출한다.
+2. `AuthenticationFilter` 인스턴스는 `AuthenticationManager` 인스턴스에 JWT를 전달하며 인증 절차를 위임한다.
+3. `AuthenticationManager` 인스턴스는 `AuthenticationProvider` 인스턴스에 JWT를 전달하며 인증 절차를 위임한다.
+4. `AuthenticationManager` 객체는 [이전 글][make-authentication-provider-link]에서 구현한 `JwtAuthenticationProvider` 객체를 사용한다. 이 객체는 토큰의 유효성만 확인하기 때문에 `UserDetailsService` 인스턴스를 사용할 필요가 없다.
 
 <div class="block-break" align="center">
   <img src="https://raw.githubusercontent.com/Junhyunny/junhyunny-blog-2022/main/issue-and-reissue-json-web-token-02.png" width="100%" class="image__border">
 </div>
 
-이제 위 프로세스에서 JWT를 발급, 재발급 하는 기능을 추가한다. AuthController 객체를 통해 엔드포인트를 만들고 아래와 같이 구현을 확장해간다.SecurityConfig 객체를 통한 인가 설정에서 `/auth/**` 경로에 대해 모두 인증 없이도 접근할 수 있도록 허가했다. 토큰 발행과 재발행 시 API 경로는 `/auth/**`에 포함되므로 인증된 사용자가 아니더라도 발급 프로세스는 계속 진행된다. 주요 비즈니스 로직은 AuthService 객체가 책임진다.
+이제 위 과정에 JWT를 발급, 재발급하는 기능을 추가한다. `AuthController` 객체로 엔드포인트를 만들고 아래와 같이 구현을 확장한다. `SecurityConfig` 객체의 인가 설정에서 `/auth/**` 경로는 인증 없이 접근할 수 있도록 허용했다. 토큰 발행과 재발행 API 경로는 `/auth/**`에 포함되므로 인증된 사용자가 아니어도 발급 과정이 진행된다. 주요 비즈니스 로직은 `AuthService` 객체가 맡는다. 각 기능의 흐름은 다음과 같다.
 
 - 토큰 발행
-  - ID와 비밀번호를 통해 정상적인 사용자임을 확인한다.
-  - 정상적인 사용자인 경우 액세스 토큰(access token)과 리프레시 토큰(refresh token)을 발급한다.
+  - 아이디와 비밀번호로 정상적인 사용자인지 확인한다.
+  - 정상적인 사용자라면 액세스 토큰(access token)과 리프레시 토큰(refresh token)을 발급한다.
 - 토큰 재발행
   - 전달받은 리프레시 토큰의 유효성을 검사한다.
-  - 유효한 리프레시 토큰인 경우 추출한 클레임(claim) 정보에서 사용자 ID를 추출한다.
-  - 추출한 사용자 ID를 이용해 사용자 정보를 조회하고 새로운 액세스 토큰과 리프레시 토큰을 발급한다.
+  - 유효한 리프레시 토큰이면 클레임(claim) 정보에서 사용자 아이디를 꺼낸다.
+  - 꺼낸 사용자 아이디로 사용자 정보를 조회하고 새로운 액세스 토큰과 리프레시 토큰을 발급한다.
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/Junhyunny/junhyunny-blog-2022/main/issue-and-reissue-json-web-token-03.png" width="100%" class="image__border">
 </div>
 
-## 2. Package structure and change configuration
+## 2. 패키지 구조와 설정 변경
 
 [이전 글][make-authentication-provider-link]에 이어서 구현 코드를 작성한다. 패키지 구조는 다음과 같다.
 
@@ -128,7 +129,7 @@ recommendedPosts:
                                 └── JsonWebTokenIssuerTest.java
 ```
 
-테스트를 위한 설정이 포함되었으므로 `spring.profiles` 속성을 통해 설정을 구분한다.
+테스트를 위한 설정이 추가됐으므로 `spring.profiles` 속성으로 설정을 구분한다.
 
 ```yml
 spring:
@@ -136,12 +137,12 @@ spring:
     active: test
 ```
 
-application-test YAML 파일에 테스트를 위한 설정을 추가한다.
+`application-test` YAML 파일에 테스트를 위한 설정을 추가한다.
 
-- `spring.sql.init` 속성을 통해 서비스가 시작하는 시점에 미리 테이블 스키마와 데이터를 추가한다.
+- `spring.sql.init` 속성으로 서비스가 시작될 때 테이블 스키마와 데이터를 미리 추가한다.
   - `schema-locations` - 데이터베이스 스키마 SQL 설정
   - `data-locations` - 데이터베이스 초기 데이터 INSERT SQL 설정
-- `jwt.refresh-secret` 속성을 통해 리프레시 토큰(refresh token)을 만들 때 사용할 키를 추가하였다.
+- `jwt.refresh-secret` 속성으로 리프레시 토큰을 만들 때 사용할 키를 추가한다.
 - JPA와 H2 설정을 추가한다.
 
 ```yml
@@ -185,44 +186,31 @@ create table tb_user
 );
 ```
 
-사용자 정보를 준비하기 위한 SQL 스크립트도 추가한다.
-
-- 비밀번호는 문자열 "123"을 미리 인코딩한 값이다.
+사용자 정보를 준비하기 위한 SQL 스크립트도 추가한다. 비밀번호는 문자열 "123"을 미리 인코딩한 값이다.
 
 ```sql
 insert into tb_user (user_name, password, authority)
 values ('Junhyunny', '{bcrypt}$2a$10$LDwzHdFsoeeo0CjXoYdmwelLK4CjdiMtGvPHDYPQ039JEx19L7C8e', 'ROLE_ADMIN');
 ```
 
-## 3. Implementation codes
+## 3. 토큰 발행과 재발행 구현
 
-다음과 같은 클래스들이 추가되었다.
+다음과 같은 클래스들이 추가됐다.
 
-- JsonWebTokenDto 클래스
-  - 액세스 토큰, 리프레시 토큰, 인증 타입을 가진 클래스
-- UserDto 클래스
-  - 사용자 이름, 비밀번호를 전달받는 클래스
-- User 클래스
-  - JPA 엔티티 클래스
-- JsonWebTokenIssuer 클래스
-  - 토큰 발행, 리프레시 토큰 파싱 기능 제공
-- AuthService 클래스
-  - 로그인 처리, 토큰 재발행 기능 제공
-- AuthRepository 클래스
-  - 사용자 조회 기능 제공
+- `JsonWebTokenDto` 클래스 - 액세스 토큰, 리프레시 토큰, 인증 타입을 가진 클래스
+- `UserDto` 클래스 - 사용자 이름, 비밀번호를 전달받는 클래스
+- `User` 클래스 - JPA 엔티티 클래스
+- `JsonWebTokenIssuer` 클래스 - 토큰 발행, 리프레시 토큰 파싱 기능 제공
+- `AuthService` 클래스 - 로그인 처리, 토큰 재발행 기능 제공
+- `AuthRepository` 인터페이스 - 사용자 조회 기능 제공
 
-단순하게 필드만 있는 DTO(Data Transfer Object)와 엔티티(Entity) 클래스에 대한 내용은 다루지 않았다. AuthRepository 인터페이스도 JpaRepository 인터페이스를 상속하였을 뿐 추가한 기능이 없으므로 설명하지 않았다.
+단순히 필드만 있는 DTO(Data Transfer Object)와 엔티티(Entity) 클래스는 다루지 않았다. `AuthRepository` 인터페이스도 `JpaRepository` 인터페이스를 상속했을 뿐 추가한 기능이 없으므로 설명하지 않았다.
 
-### 3.1. JsonWebTokenIssuer class
+먼저 `JsonWebTokenIssuer` 클래스를 살펴보자. `JsonWebTokenIssuer` 클래스는 토큰을 발행하고 리프레시 토큰에서 클레임 정보를 추출하는 기능을 제공한다. 액세스 토큰과 리프레시 토큰을 만들 때는 서로 다른 비밀 키를 사용한다. 두 토큰의 만료 시간은 설정으로 주입받을 수 있지만 기본값을 지정해 두었다. 액세스 토큰 만료 시간은 10분, 리프레시 토큰 만료 시간은 30분이다. 각 메서드의 기능은 다음과 같다.
 
-JsonWebTokenIssuer 클래스는 토큰 발행과 리프래시 토큰에서 클레임 정보를 추출하는 기능을 제공한다. 액세스 토큰과 리프레시 토큰을 만들 때 사용하는 비밀 키는 다른 값을 사용한다. 액세스 토큰과 리프레시 토큰 만료 시간은 설정을 통해 주입 받을 수 있지만 기본 값을 지정해주었다. 액세스 토큰 만료 시간은 10분, 리프레시 토큰 만료 시간 30분이다.
-
-- `createAccessToken` 메서드
-  - 액세스 토큰을 발급한다.
-- `createRefreshToken` 메서드
-  - 리프레시 토큰을 발급한다.
-- `parseClaimsFromRefreshToken` 메서드
-  - 리프레시 토큰에서 클레임 정보를 추출한다.
+- `createAccessToken` 메서드 - 액세스 토큰을 발급한다.
+- `createRefreshToken` 메서드 - 리프레시 토큰을 발급한다.
+- `parseClaimsFromRefreshToken` 메서드 - 리프레시 토큰에서 클레임 정보를 추출한다.
 
 ```java
 package action.in.blog.security.utils;
@@ -296,19 +284,17 @@ public class JsonWebTokenIssuer {
 }
 ```
 
-### 3.2. AuthService class
+다음은 `AuthService` 클래스다. `AuthService` 객체는 로그인, 토큰 발급, 재발급에 관한 책임을 맡는다. `AuthService` 객체는 여러 예외(exception)를 던지지만, 모두 `AuthenticationException` 예외를 상속받았다. `AuthenticationException` 예외를 던지면 필터 체인에서 403(forbidden)으로 처리하며, 이는 테스트 코드에서 확인할 수 있다. 각 메서드는 다음과 같이 동작한다.
 
-AuthService 객체는 로그인, 토큰 발급, 재발급과 관련된 책임을 맡는다. AuthService 객체는 다양한 예외(exception)들을 던지지만, 모두 AuthenticationException 예외을 상속 받았다. AuthenticationException 예외를 던지면, 필터 체인에서 403(forbidden) 처리를 수행한다. 이는 테스트 코드에서 확인 가능하다.
-
-- login 메서드
-  - 아이디를 이용해 존재하는 사용자인지 조회하고, 없는 경우 UsernameNotFoundException 예외을 던진다.
-  - 인코딩 된 비밀번호와 전달받은 비밀번호를 비교하고, 다른 경우 BadCredentialsException 예외을 던진다.
-  - 사용자 인증에 성공하면 JsonWebTokenDto 객체를 만들어 전달한다.
-- reissue 메서드
-  - 파라미터로 전달 받은 토큰이 Bearer 인증 타입이 아닌 경우 JwtInvalidException 예외을 던진다.
-  - jwtIssuer 객체를 통해 리프레시 토큰으로부터 클레임 정보를 추출하며, 없는 경우 JwtInvalidException 예외을 던진다.
-  - 아이디를 이용해 존재하는 사용자인지 조회하고, 없는 경우 UsernameNotFoundException 예외을 던진다.
-  - 위 단계를 모두 통과하면 JsonWebTokenDto 객체를 만들어 전달한다.
+- `login` 메서드
+  - 아이디로 존재하는 사용자인지 조회하고, 없으면 `UsernameNotFoundException` 예외를 던진다.
+  - 인코딩된 비밀번호와 전달받은 비밀번호를 비교하고, 다르면 `BadCredentialsException` 예외를 던진다.
+  - 사용자 인증에 성공하면 `JsonWebTokenDto` 객체를 만들어 반환한다.
+- `reissue` 메서드
+  - 파라미터로 전달받은 토큰이 `Bearer` 인증 타입이 아니면 `JwtInvalidException` 예외를 던진다.
+  - `jwtIssuer` 객체로 리프레시 토큰에서 클레임 정보를 추출하며, 없으면 `JwtInvalidException` 예외를 던진다.
+  - 아이디로 존재하는 사용자인지 조회하고, 없으면 `UsernameNotFoundException` 예외를 던진다.
+  - 위 단계를 모두 통과하면 `JsonWebTokenDto` 객체를 만들어 반환한다.
 
 ```java
 package action.in.blog.security.service;
@@ -393,15 +379,10 @@ public class AuthService {
 }
 ```
 
-### 3.3. AuthController class
+마지막으로 `AuthController` 클래스에는 인증 관련 기능을 외부에 노출하는 엔드포인트가 정의되어 있다.
 
-AuthController 클래스에는 인증에 관련된 기능을 외부로 노출하는 엔드포인트가 정의되어 있다.
-
-- login 메서드
-  - 사용자 로그인 정보를 UserDto 객체를 통해 전달받는다.
-- reissue 메서드
-  - 요청 헤더 정보에서 토큰 정보를 꺼낸다.
-  - 헤더에 토큰이 없는 경우 요청은 400(bad request) 처리된다.
+- `login` 메서드 - 사용자 로그인 정보를 `UserDto` 객체로 전달받는다.
+- `reissue` 메서드 - 요청 헤더에서 토큰 정보를 꺼낸다. 헤더에 토큰이 없으면 요청은 400(bad request)으로 처리된다.
 
 ```java
 package action.in.blog.security.controller;
@@ -440,9 +421,9 @@ public class AuthController {
 }
 ```
 
-## 4. Test codes
+## 4. 기능 테스트
 
-주요 기능들에 대한 테스트를 살펴보자. 먼저 JsonWebTokenIssuer 객체에 대한 테스트는 다음과 같다.
+주요 기능의 테스트를 살펴보자. 먼저 `JsonWebTokenIssuer` 객체의 테스트는 다음과 같다.
 
 ```java
 package action.in.blog.security.utils;
@@ -550,7 +531,7 @@ public class JsonWebTokenIssuerTest {
 }
 ```
 
-다음은 AuthService 객체에 대한 테스트다.
+다음은 `AuthService` 객체의 테스트다.
 
 ```java
 package action.in.blog.security.service;
@@ -699,7 +680,7 @@ public class AuthServiceTest {
 }
 ```
 
-다음은 AuthController 객체에 대한 테스트 코드다. 추가된 테스트 메서드들만 확인해본다.
+다음은 `AuthController` 객체의 테스트 코드다. 추가한 테스트 메서드만 살펴보자.
 
 ```java
 package action.in.blog.security.controller;
@@ -893,7 +874,7 @@ public class AuthControllerTest {
 
 ## CLOSING
 
-cURL 명령어를 통해 JWT 발급과 재발급이 정상적으로 동작하는지 테스트해보자. 로그인 시 토큰 발행은 다음과 같다.
+cURL 명령어로 JWT 발급과 재발급이 정상적으로 동작하는지 테스트해 보자. 로그인하면 다음과 같이 토큰이 발행된다.
 
 ```
 % curl -X POST -H 'Content-Type: x-www-form-urlencoded' "http://localhost:8080/auth/login?userName=Junhyunny&password=123" | jq .
@@ -907,7 +888,7 @@ cURL 명령어를 통해 JWT 발급과 재발급이 정상적으로 동작하는
 }
 ```
 
-리프레시 토큰을 이용하면 JWT을 재발급 받을 수 있다.
+리프레시 토큰을 이용하면 JWT를 재발급받을 수 있다.
 
 ```
  % curl -X POST -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJKdW5oeXVubnkiLCJyb2xlcyI6WyJST0xFX0FETUlOIl0sImlhdCI6MTY0NTMzNDUwMiwiZXhwIjoxNjQ1MzM2MzAyfQ.DwMVC7qRdRjAEmdZcJqcc1gckxwB-DyfRBwDniYF9mE' "http://localhost:8080/auth/reissue" | jq .

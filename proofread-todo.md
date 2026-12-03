@@ -8,9 +8,9 @@ wip 브랜치에서 고쳐 쓴 뒤 `9b7e90c4`에서 master로 병합한 기술 �
 - [ ] `src/content/posts/2022/2022-01-23-react-proxy.md` — React 개발 서버 CORS 문제 해결
 - [x] `src/content/posts/2022/2022-01-29-jenkins-install.md` — 젠킨스(Jenkins) 설치
 - [x] `src/content/posts/2022/2022-01-30-jenkins-github-webhook.md` — 젠킨스(Jenkins) GitHub Webhooks 연동
-- [x] `src/content/posts/2022/2022-02-01-make-private-docker-registry-on-ec2.md` — 비공개 도커 레지스트리(Private docker registry) 만들기
-- [x] `src/content/posts/2022/2022-02-02-jenkins-deploy-ec2-using-docker.md` — 젠킨스(Jenkins) 파이프라인을 통해 EC2 인스턴스에 서비스 배포
-- [x] `src/content/posts/2022/2022-02-03-jenkins-slack-notification.md` — 젠킨스(Jenkins) 슬랙(Slack) 알림 메시지 전송
+- [x] `src/content/posts/2022/2022-02-01-make-private-docker-registry-on-ec2.md` — 비공개 도커 레지스트리 구축
+- [x] `src/content/posts/2022/2022-02-02-jenkins-deploy-ec2-using-docker.md` — 젠킨스(Jenkins) 파이프라인을 통한 EC2 컨테이너 서비스 배포
+- [x] `src/content/posts/2022/2022-02-03-jenkins-slack-notification.md` — 젠킨스(Jenkins) 슬랙 알림 메시지 전송
 - [ ] `src/content/posts/2022/2022-02-11-once-per-request-filter.md` — OncePerRequestFilter 클래스
 - [x] `src/content/posts/2022/2022-02-16-make-authentication-filter.md` — JWT AuthenticationFilter 만들기
 - [x] `src/content/posts/2022/2022-02-17-make-authentication-provider.md` — JWT AuthenticationProvider 만들기

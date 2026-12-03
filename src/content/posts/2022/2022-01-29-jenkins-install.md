@@ -12,13 +12,13 @@ recommendedPosts:
     href: "https://junhyunny.github.io/information/what-is-ci-cd/"
   - title: "젠킨스(Jenkins) GitHub Webhooks 연동"
     href: "https://junhyunny.github.io/information/jenkins/github/jenkins-github-webhook/"
-  - title: "EC2 인스턴스에 도커 레지스트리(Docker registry) 설치"
+  - title: "EC2 컨테이너 도커 레지스트리(Docker registry) 설치"
     href: "https://junhyunny.github.io/information/docker/install-docker-registry-on-ec2/"
-  - title: "비공개 도커 레지스트리(Private docker registry) 만들기"
+  - title: "비공개 도커 레지스트리 구축"
     href: "https://junhyunny.github.io/information/docker/make-private-docker-registry-on-ec2/"
-  - title: "젠킨스(Jenkins) 파이프라인을 통해 EC2 인스턴스에 서비스 배포"
+  - title: "젠킨스(Jenkins) 파이프라인을 통한 EC2 컨테이너 서비스 배포"
     href: "https://junhyunny.github.io/information/jenkins/jenkins-deploy-ec2-using-docker/"
-  - title: "젠킨스(Jenkins) 슬랙(Slack) 알림 메시지 전송"
+  - title: "젠킨스(Jenkins) 슬랙 알림 메시지 전송"
     href: "https://junhyunny.github.io/information/jenkins/jenkins-slack-notification/"
 ---
 

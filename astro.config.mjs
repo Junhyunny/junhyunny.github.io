@@ -107,6 +107,10 @@ export default defineConfig({
   markdown: {
     // 한국어 조사가 붙은 강조(**'인용'**라는, **용어(Term)**는)를 Jekyll(kramdown)처럼 처리한다.
     remarkPlugins: [remarkCjkFriendly, nestUnderOrderedItems, markLinkLists, formatAboutResume],
-    shikiConfig: { theme: 'github-dark-dimmed' },
+    shikiConfig: {
+      theme: 'github-dark-dimmed',
+      // Shiki에 없는 언어 이름을 비슷한 언어로 연결한다.
+      langAlias: { jsp: 'html', gradle: 'groovy', conf: 'nginx' },
+    },
   },
 });

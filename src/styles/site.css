@@ -317,6 +317,30 @@ h1, h2, h3, p { margin: 0; }
 .prose :is(div, p)[align="left"] > img { margin-inline: 0; }
 /* 배경이 투명한 이미지를 다크 모드에서도 읽을 수 있게 흰 배경을 깐다. */
 .prose img.image__background_white { box-sizing: border-box; padding: 1rem; background: #fff; }
+/* 본문 이미지 확대 보기 ([...path].astro 스크립트가 .zoomable과 dialog.image-viewer를 붙인다) */
+.prose img.zoomable { cursor: zoom-in; }
+.prose img.zoomable:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.image-viewer {
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+}
+.image-viewer[open] { display: grid; place-items: center; }
+.image-viewer::backdrop { background: rgb(0 0 0 / .85); }
+.image-viewer img {
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.image-viewer img.image__background_white { box-sizing: border-box; padding: 1rem; background: #fff; }
 .prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--text-compact); }
 .prose td, .prose th { border: 1px solid var(--line); padding: .4rem .7rem; }
 .prose thead th {

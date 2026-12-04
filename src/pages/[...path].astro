@@ -168,4 +168,35 @@ const backFallback = isPost ? '/posts/' : '/logs/';
       window.setTimeout(() => { button.textContent = '복사'; }, 1800);
     });
   });
+
+  // 본문 이미지를 누르면 화면 크기에 맞춰 크게 보여 준다. 아무 곳이나 누르거나 Esc로 닫는다.
+  const images = [...document.querySelectorAll<HTMLImageElement>('.prose img')].filter((image) => !image.closest('a'));
+  if (images.length > 0) {
+    const viewer = document.createElement('dialog');
+    viewer.className = 'image-viewer';
+    viewer.setAttribute('aria-label', '확대한 이미지');
+    const enlarged = document.createElement('img');
+    viewer.append(enlarged);
+    document.body.append(viewer);
+    viewer.addEventListener('click', () => viewer.close());
+
+    const open = (image: HTMLImageElement) => {
+      enlarged.src = image.currentSrc || image.src;
+      enlarged.alt = image.alt;
+      enlarged.classList.toggle('image__background_white', image.classList.contains('image__background_white'));
+      viewer.showModal();
+    };
+    images.forEach((image) => {
+      image.classList.add('zoomable');
+      image.tabIndex = 0;
+      image.setAttribute('role', 'button');
+      image.setAttribute('aria-label', `${image.alt || '이미지'} 크게 보기`);
+      image.addEventListener('click', () => open(image));
+      image.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        open(image);
+      });
+    });
+  }
 </script>

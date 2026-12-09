@@ -98,16 +98,17 @@ List<Animal> animals = dogs; // 컴파일 오류
 일반 타입의 하위 타입 관계는 제네릭 타입에 그대로 적용되지 않는다. Dog가 Animal의 하위 타입이라고 해서 `List<Dog>`가 자동으로 `List<Animal>`의 하위 타입이 되는 것은 아니다. 타입 관계를 그림으로 표현하면 다음과 같다.
 
 ```
-[일반 타입]
-  Animal
-     ▲
-     │
-    Dog
+[일반 타입] - 서로 하위 타입 관계
 
-[제네릭 타입]
-  List<Animal>      List<Dog>
+Animal
+   ▲
+   │
+  Dog
 
-     서로 하위 타입 관계가 아님
+
+[제네릭 타입] - 서로 하위 타입 관계가 아님
+
+List<Animal>      List<Dog>
 ```
 
 다만 제네릭 타입 자체의 상속과 구현 관계는 유지된다.

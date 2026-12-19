@@ -12,3 +12,6 @@ public/images
 .idea/
 *~
 *.sw[p_]
+
+# 블로그 예제 작업용 임시 디렉터리 (blog-in-action 저장소로 옮길 프로젝트)
+/scratch/

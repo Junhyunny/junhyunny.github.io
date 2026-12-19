@@ -1,3 +1,4 @@
+import { unified } from '@astrojs/markdown-remark';
 import { defineConfig } from 'astro/config';
 import remarkCjkFriendly from 'remark-cjk-friendly';
 import { visit } from 'unist-util-visit';
@@ -104,9 +105,14 @@ function markLinkLists() {
 export default defineConfig({
   site,
   trailingSlash: 'always',
+  // 기본값 'jsx'는 줄바꿈으로 나뉜 인라인 요소 사이의 공백을 없애므로 HTML 방식 압축을 사용한다.
+  compressHTML: true,
   markdown: {
     // 한국어 조사가 붙은 강조(**'인용'**라는, **용어(Term)**는)를 Jekyll(kramdown)처럼 처리한다.
-    remarkPlugins: [remarkCjkFriendly, nestUnderOrderedItems, markLinkLists, formatAboutResume],
+    // 기본 처리기(Sätteri)는 remark 플러그인을 지원하지 않으므로 unified를 사용한다.
+    processor: unified({
+      remarkPlugins: [remarkCjkFriendly, nestUnderOrderedItems, markLinkLists, formatAboutResume],
+    }),
     shikiConfig: {
       theme: 'github-dark-dimmed',
       // Shiki에 없는 언어 이름을 비슷한 언어로 연결한다.

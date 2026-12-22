@@ -1,7 +1,7 @@
 ---
 title: "데코레이터 패턴(Decorator Pattern)"
 publishedAt: "2026-12-19"
-updatedAt: "2026-12-19T22:19:57+09:00"
+updatedAt: "2026-12-22T17:01:51+09:00"
 canonicalPath: "/java/design-pattern/decorator-pattern/"
 categories:
   - "java"
@@ -304,7 +304,6 @@ InputStream 클래스가 컴포넌트, FileInputStream 클래스가 구체적 �
 - 비슷하게 생긴 작은 객체가 많아진다. 구조를 모르는 사람은 코드를 이해하거나 디버깅하기 어렵다.
 - 데코레이터 객체와 실제 객체는 서로 다른 객체다. `==` 연산자로 비교하거나 `instanceof` 연산자로 구체적인 클래스를 확인하는 코드는 의도대로 동작하지 않을 수 있다.
 - 여러 겹으로 감싼 상태에서 중간에 있는 데코레이터만 제거하기 어렵다.
-- 실제 객체는 자신이 감싸져 있다는 사실을 모른다. 이펙티브 자바(Effective Java)에서는 실제 객체가 콜백(callback) 프레임워크에 자기 자신(`this`)을 등록하면, 나중에 호출되는 콜백이 래퍼를 거치지 않는 문제를 SELF 문제라고 소개한다.
 
 ### 5.1. 비슷한 패턴과의 차이
 
@@ -317,7 +316,7 @@ InputStream 클래스가 컴포넌트, FileInputStream 클래스가 구체적 �
 | [어댑터](https://junhyunny.github.io/information/design-pattern/adapter-pattern/) | 호환되지 않는 인터페이스를 연결한다. | 변경한다. |
 | [전략](https://junhyunny.github.io/information/design-pattern/strategy-pattern/) | 객체 내부의 알고리즘을 교체한다. | 해당 없음(감싸지 않는다.) |
 
-특히 프록시 패턴은 구조가 거의 같아 헷갈리기 쉽다. Refactoring Guru에서는 프록시가 보통 실제 객체의 생명 주기를 스스로 관리하는 반면, 데코레이터의 조합은 클라이언트가 결정한다고 설명한다.
+특히 프록시 패턴은 구조가 거의 같아 헷갈리기 쉽다. Refactoring Guru에서는 누가 실제 객체를 관리하는지로 차이를 설명한다. 프록시는 보통 실제 객체를 직접 생성하고 관리하지만, 데코레이터는 클라이언트가 감쌀 객체와 순서를 결정한다.
 
 #### TEST CODE REPOSITORY
 
@@ -326,7 +325,6 @@ InputStream 클래스가 컴포넌트, FileInputStream 클래스가 구체적 �
 #### REFERENCE
 
 - [Gangs of Four (GoF) Design Patterns](https://product.kyobobook.co.kr/detail/S000000676784)
-- Effective Java 3rd Edition, Item 18. Favor composition over inheritance
 - <https://refactoring.guru/ko/design-patterns/decorator>
 - <https://en.wikipedia.org/wiki/Decorator_pattern>
 - <https://github.com/jakartaee/servlet/blob/6.0.0-RELEASE/api/src/main/java/jakarta/servlet/http/HttpServletResponseWrapper.java>

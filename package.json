@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "remark-cjk-friendly": "^2.3.5",
     "unist-util-visit": "^5.2.0"
   },

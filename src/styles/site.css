@@ -63,6 +63,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 img { display: block; max-width: 100%; border-radius: var(--image-radius); }
 h1, h2, h3, p { margin: 0; }
 .page-title {
+  word-break: keep-all;
   font-size: var(--text-page-title);
   font-weight: var(--weight-heading);
   line-height: var(--leading-title);
@@ -207,6 +208,8 @@ h1, h2, h3, p { margin: 0; }
 .feature h3 a:hover, .entries h3 a:hover { color: var(--accent); }
 /* 제목과 요약을 한 덩어리로 묶어 화살표 열을 침범하지 않게 한다. */
 .entry-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: .75rem; margin-top: .55rem; text-decoration: none; }
+/* 한글을 단어 단위로 줄바꿈하고, 한 줄보다 긴 단어만 예외로 끊는다. */
+.entry-link { word-break: keep-all; overflow-wrap: anywhere; }
 .entry-link h3 { margin-top: 0; }
 .entry-link:hover h3 { color: var(--accent); }
 .entry-arrow { flex: none; color: var(--accent); font-size: var(--text-body); }

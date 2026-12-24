@@ -1,7 +1,7 @@
 ---
 title: "2026년 12월 skills.sh 서플라이 체인(supply chain) 공격"
 publishedAt: "2026-12-24"
-updatedAt: "2026-12-24T17:21:28+09:00"
+updatedAt: "2026-12-24T17:24:43+09:00"
 canonicalPath: "/security/ai-agent/skills/cwe-506/skills-sh-supply-chain-attack/"
 categories:
   - "security"
@@ -39,7 +39,7 @@ JFrog와 버셀이 공개한 내용을 요약하면 다음과 같다.
 
 이번 사건은 [axios 서플라이 체인 공격][axios-supply-chain-attack-link]과 차이가 있다. axios 사건에서는 메인테이너 계정이 탈취되어 정상 패키지의 악성 버전이 배포됐다. 반면 이번 사건에서는 **skills CLI나 정상 스킬 저장소가 변조됐다는 내용이 확인되지 않는다.** 공격자는 사용자가 신뢰하는 "검색 결과와 인기 순위"를 악용했다. 유명 패키지와 비슷한 이름으로 사용자를 속이는 타이포스쿼팅(typosquatting)에 순위 조작과 프롬프트를 통한 실행이 결합된 형태에 가깝다.
 
-## 2. What is the number of CVE?
+## 2. Is there a CVE?
 
 이번 사건에 별도의 CVE 번호는 확인되지 않는다. 특정 소프트웨어의 결함이 아니라 악성 코드를 유포한 사건이기 때문이다. 굳이 취약점 유형(CWE, Common Weakness Enumeration)으로 분류해야 한다면, axios 사건과 마찬가지로 [CWE-506: 내장된 악성 코드(Embedded Malicious Code)](https://cwe.mitre.org/data/definitions/506.html)에 해당한다고 볼 수 있지 않을까?
 
